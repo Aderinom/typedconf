@@ -78,6 +78,32 @@ export class AppliedConfigBuilder<ConfigScheme extends {}> {
   private readonly config: ConfigScheme = {} as any;
 
   /**
+   * Copy this configuration and attach a module under a new top-level key.
+   * Both builders retain their own defaults and inferred required fields.
+   */
+  extendWith<Key extends string, Module extends object>(
+    key: Key,
+    module: AppliedConfigBuilder<Module>,
+  ): AppliedConfigBuilder<ConfigScheme & Record<Key, Module>> {
+    if (
+      !key ||
+      key.includes('.') ||
+      key in this.config ||
+      key === 'get' ||
+      key === 'require'
+    ) {
+      throw new ConfigException(`Invalid or duplicate module key "${key}"`);
+    }
+    const extended = new AppliedConfigBuilder<
+      ConfigScheme & Record<Key, Module>
+    >();
+    Object.assign(extended.config, structuredClone(this.config), {
+      [key]: structuredClone(module.config),
+    });
+    return extended;
+  }
+
+  /**
    * Creates the final Configuration object
    * @returns The config object with the require and get functions attached.
    */
