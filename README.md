@@ -118,6 +118,27 @@ more examples can be found in the `examples` directory
 
 This Project uses microbundle to generate ESM, CJS and UMD modules and should work in browser and node environments
 
+## Extending a shared configuration
+
+Pass a module builder under a new top-level key. Both the key and the
+module's configuration type are inferred, including any defaults.
+
+```typescript
+const base = new ConfigBuilder<{ host: string }>()
+  .applyStaticConfig({ host: 'localhost' });
+const service = new ConfigBuilder<{ port: number; token: string }>()
+  .applyStaticConfig({ port: 8080 });
+const cfg = base.extendWith('serviceY', service).buildConfig();
+
+cfg.host;           // string
+cfg.serviceY.port;  // number
+cfg.serviceY.token; // string | undefined
+```
+
+The returned builder takes a snapshot using `structuredClone`. Changing it
+doesn't change either original builder. Use cloneable values and a unique,
+nonempty key without dots. The names `get` and `require` are reserved.
+
 ## License
 
 Licensed under the MIT. See the [LICENSE](https://github.com/Aderinom/tconf/blob/master/LICENSE) file for details.
